@@ -26,6 +26,9 @@ struct SimulationParameters
     // Tiempo mínimo que debe pasar
     // antes de aceptar la termalización.
     double minThermalizationTime;
+
+    // Tiempo máximo permitido para la termalización.
+    double maxThermalizationTime;
 };
 
 // Selecciona el algoritmo y realiza un paso

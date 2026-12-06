@@ -4,6 +4,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+from config_utils import set_config_value
 
 
 project_root = Path(__file__).resolve().parents[1]
@@ -82,15 +83,15 @@ try:
         for eta in eta_values:
             for initial_index, x0 in enumerate(initial_positions):
                 seed = base_seed + initial_index * 11111
-                config_file.write_text(
-                    f"algorithm={algorithm}\n"
-                    f"eta={eta:.12g}\n"
-                    f"A={A:.12g}\n"
-                    f"h={dt:.12g}\n"
-                    f"totalTime={total_time:.12g}\n"
-                    f"seed={seed}\n"
-                    f"x0={x0:.12g}\n"
-                )
+                run_config = set_config_value(original_config, "model", "DOUBLE_WELL")
+                run_config = set_config_value(run_config, "algorithm", algorithm)
+                run_config = set_config_value(run_config, "eta", f"{eta:.12g}")
+                run_config = set_config_value(run_config, "A", f"{A:.12g}")
+                run_config = set_config_value(run_config, "h", f"{dt:.12g}")
+                run_config = set_config_value(run_config, "totalTime", f"{total_time:.12g}")
+                run_config = set_config_value(run_config, "seed", str(seed))
+                run_config = set_config_value(run_config, "x0", f"{x0:.12g}")
+                config_file.write_text(run_config)
                 print(f"Simulando A={A:g}, eta={eta:g}, x0={x0:g}, seed={seed}")
 
                 result = subprocess.run(

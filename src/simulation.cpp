@@ -3,8 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <limits.h>
 
-#define ventana 5000
+#define ventana 200000
 
 void runSimulation(
     int model,
@@ -30,6 +31,7 @@ void runSimulation(
     double tolerancia;
 
     int numberOfSteps;
+    int thermalizationLimitSteps;
     int maxSavedPoints;
     int saveEvery;
 
@@ -58,7 +60,7 @@ void runSimulation(
     if (
         maxSavedPoints < 1)
     {
-        maxSavedPoints = 10000;
+        maxSavedPoints = 1000000;
     }
 
     saveEvery =
@@ -74,15 +76,12 @@ void runSimulation(
         (int)ceil(
             simulation.minThermalizationTime / simulation.dt);
 
-    if (
-        minThermalizationSteps > numberOfSteps)
-    {
-        printf(
-            "Error: minimum thermalization "
-            "time is larger than totalTime\n");
-
-        exit(1);
-    }
+    double requestedThermalizationSteps =
+        ceil(simulation.maxThermalizationTime / simulation.dt);
+    thermalizationLimitSteps =
+        requestedThermalizationSteps > INT_MAX
+            ? INT_MAX
+            : (int)requestedThermalizationSteps;
 
     file = fopen(
         outputFile,
@@ -128,15 +127,21 @@ void runSimulation(
         "Minimum thermalization time: %g\n",
         simulation.minThermalizationTime);
 
+    printf(
+        "Maximum thermalization time: %g\n",
+        simulation.maxThermalizationTime);
+
     while (
         TermalizacionAlcanzada == 0)
     {
         if (
-            step_termalizacion >= numberOfSteps)
+            step_termalizacion >= thermalizationLimitSteps)
         {
             printf(
                 "Error: thermalization "
-                "was not reached\n");
+                "was not reached within "
+                "the maximum time (%g)\n",
+                simulation.maxThermalizationTime);
 
             fclose(
                 file);

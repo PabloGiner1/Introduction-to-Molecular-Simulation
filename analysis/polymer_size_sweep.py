@@ -7,6 +7,7 @@ import subprocess
 
 import matplotlib.pyplot as plt
 import numpy as np
+from config_utils import set_config_value
 
 from polymer_metrics import compute_time_averaged_msd
 
@@ -436,24 +437,21 @@ try:
         )
 
 
-        config_file.write_text(
-            "model=POLYMER\n"
-            f"algorithm={algorithm}\n"
-            f"N={N}\n"
-            f"ke={ke:.12g}\n"
-            f"l0={l0:.12g}\n"
-            f"mass={mass:.12g}\n"
-            f"kBT={kBT:.12g}\n"
-            f"eta={eta:.12g}\n"
-            f"h={dt:.12g}\n"
-            f"firstEnd={first_end}\n"
-            f"totalTime={total_time:.12g}\n"
-            f"minThermalizationTime="
-            f"{min_thermalization_time:.12g}\n"
-            f"maxSavedPoints="
-            f"{max_saved_points}\n"
-            f"seed={seed}\n"
-        )
+        run_config = set_config_value(original_config, "model", "POLYMER")
+        run_config = set_config_value(run_config, "algorithm", algorithm)
+        run_config = set_config_value(run_config, "N", str(N))
+        run_config = set_config_value(run_config, "ke", f"{ke:.12g}")
+        run_config = set_config_value(run_config, "l0", f"{l0:.12g}")
+        run_config = set_config_value(run_config, "mass", f"{mass:.12g}")
+        run_config = set_config_value(run_config, "kBT", f"{kBT:.12g}")
+        run_config = set_config_value(run_config, "eta", f"{eta:.12g}")
+        run_config = set_config_value(run_config, "h", f"{dt:.12g}")
+        run_config = set_config_value(run_config, "firstEnd", first_end)
+        run_config = set_config_value(run_config, "totalTime", f"{total_time:.12g}")
+        run_config = set_config_value(run_config, "minThermalizationTime", f"{min_thermalization_time:.12g}")
+        run_config = set_config_value(run_config, "maxSavedPoints", str(max_saved_points))
+        run_config = set_config_value(run_config, "seed", str(seed))
+        config_file.write_text(run_config)
 
 
         simulation_result = (

@@ -3,11 +3,13 @@ from pathlib import Path
 import csv
 import math
 import os
+import random
 import subprocess
 
 import matplotlib.pyplot as plt
 import numpy as np
 from pymbar.timeseries import detect_equilibration
+from config_utils import set_config_value
 
 
 project_root = Path(__file__).resolve().parents[1]
@@ -84,7 +86,9 @@ if algorithm not in algorithms:
 
 dt = float(base_config.get("h", "0.001"))
 total_time = float(base_config.get("totalTime", "1000.0"))
-base_seed = int(base_config.get("seed", "12345"))
+seed_setting = base_config.get("seed", "12345")
+random_seeds = seed_setting.lower() == "random"
+base_seed = None if random_seeds else int(seed_setting)
 if dt <= 0.0 or total_time <= 0.0:
     raise ValueError("h y totalTime deben ser positivos")
 
@@ -94,15 +98,18 @@ try:
     for A in a_values:
         for eta in eta_values:
             for replicate in range(replicate_count):
-                seed = base_seed + replicate * 11111
-                config_file.write_text(
-                    f"algorithm={algorithm}\n"
-                    f"eta={eta:.12g}\n"
-                    f"A={A:.12g}\n"
-                    f"h={dt:.12g}\n"
-                    f"totalTime={total_time:.12g}\n"
-                    f"seed={seed}\n"
-                )
+                if random_seeds:
+                    seed = random.randint(1, 2**31 - 1)
+                else:
+                    seed = base_seed + replicate * 11111
+                run_config = set_config_value(original_config, "model", "DOUBLE_WELL")
+                run_config = set_config_value(run_config, "algorithm", algorithm)
+                run_config = set_config_value(run_config, "eta", f"{eta:.12g}")
+                run_config = set_config_value(run_config, "A", f"{A:.12g}")
+                run_config = set_config_value(run_config, "h", f"{dt:.12g}")
+                run_config = set_config_value(run_config, "totalTime", f"{total_time:.12g}")
+                run_config = set_config_value(run_config, "seed", str(seed))
+                config_file.write_text(run_config)
                 print(f"Simulando A={A:g}, eta={eta:g}, seed={seed}")
 
                 result = subprocess.run(
@@ -269,11 +276,16 @@ for eta in eta_values:
     )
 
 theory_rows = [row for row in summary if row["eta"] == eta_values[0]]
+kinetic_theory_value = theory_rows[0]["kinetic_theory"]
+potential_theory_values = ", ".join(
+    f"{row['A']:g}: {row['potential_canonical_theory']:.4g}"
+    for row in theory_rows
+)
 axes[0].axhline(
-    theory_rows[0]["kinetic_theory"],
+    kinetic_theory_value,
     color="black",
     linestyle="--",
-    label=r"Teoría: $k_BT/2$",
+    label=fr"Teoría: $\langle E_{{cin}}\rangle=k_BT/2={kinetic_theory_value:.4g}$",
 )
 axes[1].plot(
     [row["A"] for row in theory_rows],
@@ -281,13 +293,23 @@ axes[1].plot(
     color="black",
     linestyle="--",
     marker="s",
-    label="Integral teórica del ensamble canónico",
+    label=(
+        r"Canónica: $\langle E_{pot}\rangle="
+        r"\frac{\int U(x)e^{-U(x)/(k_BT)}\,dx}"
+        r"{\int e^{-U(x)/(k_BT)}\,dx}$"
+        "\n"
+        rf"$U(x)=A(x^2-1)^2$; valores $(A:\langle E_{{pot}}\rangle)$: "
+        f"{potential_theory_values}"
+    ),
 )
 axes[1].axhline(
     theory_rows[0]["potential_kBT_over_2_reference"],
     color="gray",
     linestyle=":",
-    label=r"Referencia armónica: $k_BT/2$",
+    label=(
+        fr"Referencia armónica: $k_BT/2="
+        f"{theory_rows[0]['potential_kBT_over_2_reference']:.4g}$"
+    ),
 )
 axes[0].set_title("Energía cinética media")
 axes[1].set_title("Energía potencial media")
@@ -295,7 +317,8 @@ for axis in axes:
     axis.set_xlabel("Parámetro $A$")
     axis.set_ylabel("Energía")
     axis.grid(True, alpha=0.3)
-    axis.legend()
+axes[0].legend()
+axes[1].legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(figures_folder / "double_well_mean_energies.png", dpi=300)
 plt.close(fig)

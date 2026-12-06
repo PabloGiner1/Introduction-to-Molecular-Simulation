@@ -7,6 +7,7 @@ import subprocess
 
 import matplotlib.pyplot as plt
 import numpy as np
+from config_utils import set_config_value
 
 
 project_root = Path(
@@ -110,12 +111,12 @@ mass = 1.0
 
 dt = 0.01
 
-total_time = 500000.0
+total_time = 10000000.0
 
 
 # Número máximo de puntos
 # almacenados en el CSV.
-max_saved_points = 500000
+max_saved_points = 100000000
 
 
 # Alturas de la barrera.
@@ -478,21 +479,20 @@ try:
             )
 
 
-            config_file.write_text(
-                "model=DOUBLE_WELL\n"
-                f"algorithm={algorithm}\n"
-                f"eta={eta:.12g}\n"
-                f"kBT={kBT:.12g}\n"
-                f"mass={mass:.12g}\n"
-                f"A={A:.12g}\n"
-                "force=0.0\n"
-                f"h={dt:.12g}\n"
-                f"totalTime={total_time:.12g}\n"
-                f"maxSavedPoints={max_saved_points}\n"
-                f"seed={seed}\n"
-                f"x0={x0:.12g}\n"
-                "v0=0.0\n"
-            )
+            run_config = set_config_value(original_config, "model", "DOUBLE_WELL")
+            run_config = set_config_value(run_config, "algorithm", algorithm)
+            run_config = set_config_value(run_config, "eta", f"{eta:.12g}")
+            run_config = set_config_value(run_config, "kBT", f"{kBT:.12g}")
+            run_config = set_config_value(run_config, "mass", f"{mass:.12g}")
+            run_config = set_config_value(run_config, "A", f"{A:.12g}")
+            run_config = set_config_value(run_config, "force", "0.0")
+            run_config = set_config_value(run_config, "h", f"{dt:.12g}")
+            run_config = set_config_value(run_config, "totalTime", f"{total_time:.12g}")
+            run_config = set_config_value(run_config, "maxSavedPoints", str(max_saved_points))
+            run_config = set_config_value(run_config, "seed", str(seed))
+            run_config = set_config_value(run_config, "x0", f"{x0:.12g}")
+            run_config = set_config_value(run_config, "v0", "0.0")
+            config_file.write_text(run_config)
 
 
             print(
