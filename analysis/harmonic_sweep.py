@@ -98,7 +98,11 @@ simulation_times = [
     1000.0,
     3000.0,
     10000.0,
-    30000.0
+    30000.0,
+    100000.0,
+    300000.0,
+    1000000.0,
+    3000000.0,
 ]
 
 seeds = [
@@ -111,7 +115,7 @@ seeds = [
 
 
 # Paso temporal fijo
-h = 0.001
+h = 0.01
 
 
 # Criterios de validez

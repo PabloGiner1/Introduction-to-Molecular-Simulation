@@ -54,13 +54,16 @@ void runSimulation(
     numberOfSteps =
         (int)(simulation.totalTime / simulation.dt);
 
+    double requestedMaxSavedPoints =
+        ceil(simulation.totalTime);
     maxSavedPoints =
-        simulation.maxSavedPoints;
+        requestedMaxSavedPoints > INT_MAX
+            ? INT_MAX
+            : (int)requestedMaxSavedPoints;
 
-    if (
-        maxSavedPoints < 1)
+    if (maxSavedPoints < 1)
     {
-        maxSavedPoints = 1000000;
+        maxSavedPoints = 1;
     }
 
     saveEvery =
@@ -138,15 +141,12 @@ void runSimulation(
             step_termalizacion >= thermalizationLimitSteps)
         {
             printf(
-                "Error: thermalization "
-                "was not reached within "
-                "the maximum time (%g)\n",
+                "Warning: thermalization was not reached within "
+                "the maximum time (%g); continuing to production "
+                "without confirmed thermalization.\n",
                 simulation.maxThermalizationTime);
 
-            fclose(
-                file);
-
-            exit(1);
+            break;
         }
 
         integrationStep(
@@ -312,6 +312,11 @@ void runSimulation(
             parametersFile,
             "thermalizationSteps=%d\n",
             step_termalizacion);
+
+        fprintf(
+            parametersFile,
+            "thermalizationReached=%d\n",
+            TermalizacionAlcanzada);
 
         fprintf(
             parametersFile,

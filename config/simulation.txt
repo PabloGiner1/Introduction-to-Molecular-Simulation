@@ -1,7 +1,9 @@
-algorithm=GJF
-eta=0.01
+model=HARMONIC
+algorithm=EULER_MARUYAMA
+kBT=1.0
+eta=1.0
 A=0.5
-h=0.01
-totalTime=1000000
-seed=1989645869
+h=0.1
+totalTime=3000000.0
+seed=76856546
 x0=-1
