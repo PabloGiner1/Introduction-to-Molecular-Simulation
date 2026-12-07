@@ -18,6 +18,7 @@ import time as clock
 
 import numpy as np
 import matplotlib.pyplot as plt
+from config_utils import set_config_value
 
 try:
     import pandas as pd
@@ -33,7 +34,7 @@ A = 0.8            # barrera = 4 kBT (ver explicacion en el mensaje)
 KBT = 0.2
 MASS = 1.0
 DT = 0.01
-TOTAL_TIME = 100000.0
+TOTAL_TIME = 1000000.0
 SAVED_DT = 0.2     # resolucion temporal del CSV (antes era ~0.25-1 o peor)
 
 ETA_VALUES = np.array([0.01, 0.02, 0.04, 0.08, 0.15, 0.3, 0.6, 1.2, 2.5, 5.0])
@@ -200,21 +201,20 @@ try:
         for rep, x0 in enumerate(INITIAL_POSITIONS):
             for attempt in range(MAX_ATTEMPTS):
                 seed = base_seed + eta_index * 100000 + rep * 11111 + attempt * 997
-                config_file.write_text(
-                    "model=DOUBLE_WELL\n"
-                    "algorithm=GJF\n"
-                    f"eta={eta:.12g}\n"
-                    f"kBT={KBT:.12g}\n"
-                    f"mass={MASS:.12g}\n"
-                    f"A={A:.12g}\n"
-                    "force=0.0\n"
-                    f"h={DT:.12g}\n"
-                    f"totalTime={TOTAL_TIME:.12g}\n"
-                    f"maxSavedPoints={max_saved_points}\n"
-                    f"seed={seed}\n"
-                    f"x0={x0:.12g}\n"
-                    "v0=0.0\n"
-                )
+                run_config = set_config_value(original_config, "model", "DOUBLE_WELL")
+                run_config = set_config_value(run_config, "algorithm", "GJF")
+                run_config = set_config_value(run_config, "eta", f"{eta:.12g}")
+                run_config = set_config_value(run_config, "kBT", f"{KBT:.12g}")
+                run_config = set_config_value(run_config, "mass", f"{MASS:.12g}")
+                run_config = set_config_value(run_config, "A", f"{A:.12g}")
+                run_config = set_config_value(run_config, "force", "0.0")
+                run_config = set_config_value(run_config, "h", f"{DT:.12g}")
+                run_config = set_config_value(run_config, "totalTime", f"{TOTAL_TIME:.12g}")
+                run_config = set_config_value(run_config, "maxSavedPoints", str(max_saved_points))
+                run_config = set_config_value(run_config, "seed", str(seed))
+                run_config = set_config_value(run_config, "x0", f"{x0:.12g}")
+                run_config = set_config_value(run_config, "v0", "0.0")
+                config_file.write_text(run_config)
                 result = subprocess.run([str(simulation_program)], cwd=project_root,
                                         capture_output=True, text=True)
                 if result.returncode == 0:

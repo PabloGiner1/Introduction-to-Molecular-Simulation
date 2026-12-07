@@ -30,7 +30,7 @@ int main()
     FILE *configFile;
 
     // Modelo por defecto
-    model = DOUBLE_WELL; 
+    model = HARMONIC; 
 
     // Parámetros generales
     simulation.mass = 1.0;
@@ -39,8 +39,9 @@ int main()
     simulation.initialPosition = 1.0;
     simulation.initialVelocity = 0.0;
 
-    simulation.maxSavedPoints = 10000;
+    simulation.maxSavedPoints = 1000000;
     simulation.minThermalizationTime = 1.0;
+    simulation.maxThermalizationTime = 0.0;
 
     // Parámetros de los modelos escalares
     modelParameters.k = 1.0;
@@ -347,6 +348,16 @@ int main()
             else if (
                 strcmp(
                     name,
+                    "maxThermalizationTime") == 0)
+            {
+                simulation.maxThermalizationTime =
+                    atof(
+                        value);
+            }
+
+            else if (
+                strcmp(
+                    name,
                     "seed") == 0)
             {
                 if (
@@ -407,6 +418,11 @@ int main()
         simulation.minThermalizationTime = 0.0;
     }
 
+    if (simulation.maxThermalizationTime <= 0.0)
+    {
+        simulation.maxThermalizationTime = 10.0 * simulation.totalTime;
+    }
+
     seed =
         useRandomSeed
             ? generateRandomSeed()
@@ -463,6 +479,10 @@ int main()
     printf(
         "Minimum thermalization time = %g\n",
         simulation.minThermalizationTime);
+
+    printf(
+        "Maximum thermalization time = %g\n",
+        simulation.maxThermalizationTime);
 
     printf(
         "Max saved points = %d\n",

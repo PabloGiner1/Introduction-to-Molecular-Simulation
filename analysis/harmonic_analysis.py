@@ -358,15 +358,19 @@ plt.hist(
     label="Simulación"
 )
 
-x_grid = np.linspace(min(x_eq), max(x_eq), 200)
-
 if model_name == "double_well":
+    x_grid = x_theory_grid
     P_x_theory = (
         np.exp(-A * (x_grid ** 2 - 1.0) ** 2 / kBT)
         / position_normalization
     )
     position_theory_label = "Distribución teórica de Boltzmann"
 else:
+    x_limit = max(
+        4.0 * std_x_theory,
+        float(np.max(np.abs(x_eq)))
+    )
+    x_grid = np.linspace(-x_limit, x_limit, 500)
     P_x_theory = (
         1.0
         / (np.sqrt(2.0 * np.pi) * std_x_theory)
@@ -431,7 +435,11 @@ plt.hist(
     label="Simulación"
 )
 
-v_grid = np.linspace(min(v_eq), max(v_eq), 200)
+v_limit = max(
+    4.0 * std_v_theory,
+    float(np.max(np.abs(v_eq)))
+)
+v_grid = np.linspace(-v_limit, v_limit, 500)
 
 P_v_theory = (
     1.0

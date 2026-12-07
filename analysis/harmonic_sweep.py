@@ -6,6 +6,7 @@ import subprocess
 
 import numpy as np
 import matplotlib.pyplot as plt
+from config_utils import set_config_value
 
 
 project_root = Path(__file__).resolve().parents[1]
@@ -97,7 +98,11 @@ simulation_times = [
     1000.0,
     3000.0,
     10000.0,
-    30000.0
+    30000.0,
+    100000.0,
+    300000.0,
+    1000000.0,
+    3000000.0,
 ]
 
 seeds = [
@@ -110,7 +115,7 @@ seeds = [
 
 
 # Paso temporal fijo
-h = 0.001
+h = 0.01
 
 
 # Criterios de validez
@@ -154,26 +159,13 @@ def write_config(
     total_time,
     seed
 ):
-
-    text = (
-        "# Algoritmo de integración\n"
-        "# Opciones: EULER_MARUYAMA, RUNGE_KUTTA, GJF\n"
-        f"algorithm={algorithm}\n"
-        "\n"
-        "# Coeficiente de amortiguamiento\n"
-        f"eta={eta}\n"
-        "\n"
-        "# Paso temporal\n"
-        f"h={h}\n"
-        "\n"
-        "# Tiempo total de simulación\n"
-        f"totalTime={total_time}\n"
-        "\n"
-        "# Semilla del generador aleatorio\n"
-        f"seed={seed}\n"
-    )
-
-    config_file.write_text(text)
+    run_config = set_config_value(original_config, "model", "HARMONIC")
+    run_config = set_config_value(run_config, "algorithm", algorithm)
+    run_config = set_config_value(run_config, "eta", str(eta))
+    run_config = set_config_value(run_config, "h", str(h))
+    run_config = set_config_value(run_config, "totalTime", str(total_time))
+    run_config = set_config_value(run_config, "seed", str(seed))
+    config_file.write_text(run_config)
 
 
 def run_simulation(
