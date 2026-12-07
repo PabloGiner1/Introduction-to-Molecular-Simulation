@@ -142,7 +142,7 @@ eta = 1.0
 dt = 0.005
 
 
-total_time = 10000.0
+total_time = 50000.0
 
 
 min_thermalization_time = 2000.0

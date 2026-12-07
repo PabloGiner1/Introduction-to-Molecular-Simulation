@@ -1,32 +1,32 @@
 POLYMER SIMULATION SUMMARY
 
-N = 64
+N = 16
 ke = 100.0
 l0 = 1.0
 kBT = 1.0
-eta = 0.1
-h = 0.01
+eta = 1.0
+h = 0.005
 
-Center of mass (final) = (59.318445, -1.498322, -0.955951)
-<radius of gyration> = 34.872852
-std radius of gyration = 0.255506
-final radius of gyration = 34.688223
-<radius of gyration squared> = 1216.181068
-<end-to-end distance> = 118.916943
-<end-to-end distance squared> = 14141.887103
-Center-of-mass diffusion coefficient = -0.000000
+Center of mass (final) = (0.168741, 1.988665, 2.708656)
+<radius of gyration> = 1.621314
+std radius of gyration = 0.383455
+final radius of gyration = 2.030804
+<radius of gyration squared> = 2.775696
+<end-to-end distance> = 3.647348
+<end-to-end distance squared> = 15.624111
+Center-of-mass diffusion coefficient = 0.000142
 
-<Ekin> experimental = 94.153583
-<Ekin> theoretical = 94.500000
-relative error = 0.367 %
+<Ekin> experimental = 22.322871
+<Ekin> theoretical = 22.500000
+relative error = 0.787 %
 
-<Eelastic> experimental = 2575.132420
-<Eelastic> theoretical = 2575.065333
-<Eelastic>/N experimental = 40.236444
-<Eelastic>/N theoretical = 40.235396
-relative error = 0.003 %
+<Eelastic> experimental = 7.577892
+<Eelastic> theoretical = 7.648515
+<Eelastic>/N experimental = 0.473618
+<Eelastic>/N theoretical = 0.478032
+relative error = 0.923 %
 
-<bond length> experimental = 1.898578
-<bond length> theoretical = 1.898615
-relative error = 0.002 %
-std bond length = 0.099875
+<bond length> experimental = 1.019472
+<bond length> theoretical = 1.019802
+relative error = 0.032 %
+std bond length = 0.098545
